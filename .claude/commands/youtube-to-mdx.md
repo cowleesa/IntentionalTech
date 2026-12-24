@@ -43,11 +43,13 @@ description: "<one or two sentence summary drawn from the video description>"
 author: "Chris Cowley"
 tags: [<2–4 relevant lowercase tags>]
 image: "<URL of the first supplied image, if any>"
+youtube: "<video ID>"
 ---
 ```
 
 - The `image` field should be set to the first image URL from `--images` if one was supplied. This becomes the Open Graph image for the post.
 - If no image is supplied, omit the `image` field.
+- The `youtube` field is required and must match the ID in the `<YouTube>` block (Step 6). It does not put a player on the article page by itself.
 - Tags should be chosen from the video's topic. Common tags: `handhelds`, `retro`, `lifestyle`, `reviews`, `nintendo`, `steam-deck`, `pc-gaming`, `mobile`.
 
 ### Step 4 — Write the MDX imports
@@ -58,7 +60,7 @@ import YouTube from "/src/components/YouTube.astro";
 import Image from "/src/components/Image.astro";
 ```
 
-Only import `Image` if images were supplied.
+The `YouTube` import is required in every post. Only import `Image` if images were supplied.
 
 ### Step 5 — Write the Kicker block
 
@@ -69,7 +71,9 @@ Only import `Image` if images were supplied.
 />
 ```
 
-### Step 6 — Embed the YouTube video
+### Step 6 — Embed the YouTube video (mandatory)
+
+Every post must include this block, directly after the Kicker and before the first `##` heading. The site builds without it, so a missing block goes unnoticed. Never leave it out.
 
 ```mdx
 <YouTube
@@ -78,6 +82,8 @@ Only import `Image` if images were supplied.
   caption="<video title> • Intentional Tech • Uploaded <Month DD, YYYY>"
 />
 ```
+
+If the video ID is unknown, ask for it. If the video isn't uploaded yet, use `VIDEO_ID_PENDING` as the ID here and in the frontmatter, and tell the user it must be replaced before publishing.
 
 ### Step 7 — Write the article body
 
@@ -116,6 +122,16 @@ src/content/blog/<slug>.mdx
 
 Confirm the file path and slug with the user before writing.
 
+### Step 9 — Check the video embed
+
+Re-read the saved file and confirm all three are present:
+
+- `youtube: "<video ID>"` in the frontmatter
+- `import YouTube from "/src/components/YouTube.astro";`
+- The `<YouTube ... />` block, with the same ID as the frontmatter
+
+If anything is missing, fix it and check again. Do not report the post as finished until this passes.
+
 ## Example output structure
 
 ```mdx
@@ -126,6 +142,7 @@ description: "Becoming a parent changes everything — but it doesn't have to me
 author: "Chris Cowley"
 tags: ["lifestyle", "handhelds"]
 image: "/images/gamer-dad.jpg"
+youtube: "bra5BMlEjpI"
 ---
 
 import Kicker from "/src/components/Kicker.astro";
