@@ -112,7 +112,22 @@ If `--images` were supplied, distribute them across the article body at natural 
 - Do not place more than one image per section.
 - If there are more sections than images, leave later sections without images.
 
-### Step 8 — Output the file
+### Step 8 — Add internal links (mandatory)
+
+Every post must link to other Intentional Tech posts, for SEO and navigation:
+
+- Include at least three links to three different existing posts, written as
+  `[natural phrase](/blog/<slug>)`.
+- Link words already in the prose, at the first natural mention, and spread the
+  links through the article. The link text should describe the post it goes to
+  (a product name, for example), never "click here" or "read more".
+- Choose posts a reader of this article would want next: reviews of products
+  mentioned, direct comparisons, or the same theme. Don't force a link.
+- Never link an article to itself, and never put links in headings, the Kicker,
+  or a sponsor disclosure.
+- Only link to posts that exist. List `src/content/blog/` and use the filename without `.mdx` as the slug. Never guess a slug.
+
+### Step 9 — Output the file
 
 Write the complete MDX file to:
 
@@ -122,13 +137,14 @@ src/content/blog/<slug>.mdx
 
 Confirm the file path and slug with the user before writing.
 
-### Step 9 — Check the video embed
+### Step 10 — Check the video embed and internal links
 
-Re-read the saved file and confirm all three are present:
+Re-read the saved file and confirm all of these are present:
 
 - `youtube: "<video ID>"` in the frontmatter
 - `import YouTube from "/src/components/YouTube.astro";`
 - The `<YouTube ... />` block, with the same ID as the frontmatter
+- At least three `/blog/<slug>` links to different posts, each matching a file in `src/content/blog/`
 
 If anything is missing, fix it and check again. Do not report the post as finished until this passes.
 
