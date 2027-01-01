@@ -101,6 +101,14 @@ const countLabel = (count: number) => `${count} ${count === 1 ? "game" : "games"
         </section>
       ))
     }
+
+    {games.length > 0 && (
+      <p class="credits">
+        Cover art is the property of the respective publishers and is used here
+        to identify each game. Images sourced from Steam, Nintendo and the{" "}
+        <a href="https://gamesdb.launchbox-app.com/" target="_blank" rel="noopener noreferrer">LaunchBox Games Database</a>.
+      </p>
+    )}
   </section>
 </MainLayout>
 
@@ -228,6 +236,13 @@ const countLabel = (count: number) => `${count} ${count === 1 ? "game" : "games"
   .rating {
     grid-row: 4;
     padding-top: 0.625rem;
+  }
+
+  .credits {
+    margin-top: 2rem;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--color-text-muted);
   }
 
   @media (max-width: 768px) {
