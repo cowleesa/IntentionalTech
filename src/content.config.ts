@@ -14,4 +14,18 @@ const blog = defineCollection({
   }),
 });
 
-export const collections = { blog };
+// One YAML file per game, in a folder named after the year it was completed:
+// src/content/games/2026/some-game.yaml (see the README in that folder)
+const games = defineCollection({
+  loader: glob({ pattern: '[0-9][0-9][0-9][0-9]/*.yaml', base: './src/content/games' }),
+  schema: ({ image }) => z.object({
+    // Coerced so unquoted numeric titles (e.g. 1942) still work
+    title: z.coerce.string(),
+    released: z.number().int().min(1950).max(2100),
+    rating: z.number().min(0.5).max(5).multipleOf(0.5),
+    cover: image(),
+    devices: z.array(z.string()).default([]),
+  }),
+});
+
+export const collections = { blog, games };

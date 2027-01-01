@@ -1,0 +1,253 @@
+---
+import { getCollection, type CollectionEntry } from "astro:content";
+import { Image } from "astro:assets";
+import MainLayout from "../layouts/MainLayout.astro";
+import StarRating from "../components/StarRating.astro";
+import { deviceReviews } from "../data/device-reviews";
+
+const games = await getCollection("games");
+
+// Entry ids look like "2026/some-game"; the folder is the year completed
+const byYear = new Map<string, CollectionEntry<"games">[]>();
+for (const game of games) {
+  const year = game.id.split("/")[0];
+  byYear.set(year, [...(byYear.get(year) ?? []), game]);
+}
+
+const years = [...byYear.entries()]
+  .sort(([a], [b]) => Number(b) - Number(a))
+  .map(([year, entries]) => ({
+    year,
+    entries: entries.sort(
+      (a, b) =>
+        b.data.rating - a.data.rating ||
+        a.data.title.localeCompare(b.data.title, "en"),
+    ),
+  }));
+
+const base = import.meta.env.BASE_URL;
+
+// Fail the build rather than publish a dead link if a review is renamed
+const postIds = new Set((await getCollection("blog")).map((post) => post.id));
+for (const [device, slug] of Object.entries(deviceReviews)) {
+  if (!postIds.has(slug)) {
+    throw new Error(`device-reviews.ts: no blog post "${slug}" for "${device}"`);
+  }
+}
+
+const countLabel = (count: number) => `${count} ${count === 1 ? "game" : "games"}`;
+---
+
+<MainLayout
+  title="Completed Game Tracker | Intentional Tech"
+  description="Every game I've rolled credits on, year by year, with a star rating out of 5."
+>
+  <section class="games-container">
+    <header class="games-header">
+      <h1 class="page-title">Completed Game Tracker</h1>
+      <p class="count">{countLabel(games.length)}</p>
+    </header>
+    <p class="intro">
+      Every game I've rolled credits on, sorted by the year I finished it and
+      rated out of 5.
+    </p>
+
+    {years.length === 0 && <p class="empty">No games logged yet. Check back soon.</p>}
+
+    {
+      years.map(({ year, entries }, yearIndex) => (
+        <section class="year" aria-labelledby={`year-${year}`}>
+          <header class="year-header">
+            <h2 id={`year-${year}`}>{year}</h2>
+            <p class="count">{countLabel(entries.length)}</p>
+          </header>
+          <ul class="games-grid" role="list">
+            {entries.map(({ data }, index) => (
+              <li class="game-card">
+                <Image
+                  class="cover"
+                  src={data.cover}
+                  alt={`${data.title} cover art`}
+                  width={360}
+                  height={540}
+                  fit="cover"
+                  loading={yearIndex === 0 && index < 4 ? "eager" : "lazy"}
+                />
+                <div class="game-info">
+                  <h3>{data.title}</h3>
+                  <p class="released">
+                    <span class="visually-hidden">Released </span>
+                    {data.released}
+                  </p>
+                  {data.devices.length > 0 && (
+                    <p class="devices">
+                      <span class="visually-hidden">Played on </span>
+                      {data.devices.map((device, i) => (
+                        <>{i > 0 && " / "}{deviceReviews[device] ? (
+                          <a class="device" href={`${base}blog/${deviceReviews[device]}/`}>{device}</a>
+                        ) : (
+                          <span class="device">{device}</span>
+                        )}</>
+                      ))}
+                    </p>
+                  )}
+                  <div class="rating">
+                    <StarRating rating={data.rating} />
+                  </div>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))
+    }
+  </section>
+</MainLayout>
+
+<style>
+  .games-container {
+    max-width: var(--content-width);
+    margin: 0 auto;
+    padding: calc(var(--nav-height) + 3rem) var(--content-padding) 4rem;
+  }
+
+  .games-header,
+  .year-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+
+  .games-header {
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 3px solid var(--color-heading);
+  }
+
+  .page-title {
+    font-family: var(--font-heading);
+    font-size: 2.5rem;
+    font-weight: 800;
+    line-height: 1.15;
+    color: var(--color-heading);
+    letter-spacing: -0.02em;
+  }
+
+  .count,
+  .released {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    letter-spacing: 0.06em;
+    color: var(--color-text-muted);
+  }
+
+  .count {
+    flex-shrink: 0;
+    margin-left: 1rem;
+    text-transform: uppercase;
+  }
+
+  .empty {
+    margin-top: 2rem;
+    color: var(--color-text-muted);
+  }
+
+  .year {
+    margin-top: 3rem;
+  }
+
+  .year-header {
+    margin-bottom: 1.25rem;
+  }
+
+  .year-header h2 {
+    font-family: var(--font-heading);
+    font-size: 1.75rem;
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--color-heading);
+  }
+
+  .games-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    column-gap: 1.25rem;
+    list-style: none;
+  }
+
+  /* Cards share row tracks (cover, title, year, devices, rating) via subgrid,
+     so each line matches up across a row however long the titles are */
+  .game-card {
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-row: span 5;
+    margin-bottom: 1.25rem;
+    overflow: hidden;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 0.75rem;
+  }
+
+  .cover {
+    width: 100%;
+    aspect-ratio: 2 / 3;
+    object-fit: cover;
+  }
+
+  .game-info {
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-row: span 4;
+    padding: 0.875rem;
+  }
+
+  .game-info h3 {
+    font-family: var(--font-heading);
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.3;
+    overflow-wrap: break-word;
+  }
+
+  .released,
+  .devices {
+    margin-top: 0.25rem;
+  }
+
+  .devices {
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    color: var(--color-text-muted);
+  }
+
+  .device {
+    white-space: nowrap;
+  }
+
+  /* Explicit row, so it stays put when a game has no devices listed */
+  .rating {
+    grid-row: 4;
+    padding-top: 0.625rem;
+  }
+
+  @media (max-width: 768px) {
+    .games-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 540px) {
+    .page-title {
+      font-size: 2rem;
+    }
+
+    .games-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 1rem;
+    }
+
+    .game-card {
+      margin-bottom: 1rem;
+    }
+  }
+</style>
