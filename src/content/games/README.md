@@ -27,3 +27,5 @@ These files power the `/games` page. To add a game:
   other shapes are cropped to fit. Resizing and compression happen at build time.
 - Years are shown newest first. Within a year, games are sorted by rating, then title.
 - A missing cover or invalid value fails the build rather than publishing a broken card.
+- If a cover comes from somewhere other than Steam, Nintendo or LaunchBox, add the source to the
+  credit line at the bottom of `src/pages/games.astro`.
