@@ -1,0 +1,199 @@
+---
+import { getCollection, type CollectionEntry } from "astro:content";
+import { Image } from "astro:assets";
+import MainLayout from "../layouts/MainLayout.astro";
+import StarRating from "../components/StarRating.astro";
+
+const games = await getCollection("games");
+
+// Entry ids look like "2026/some-game"; the folder is the year completed
+const byYear = new Map<string, CollectionEntry<"games">[]>();
+for (const game of games) {
+  const year = game.id.split("/")[0];
+  byYear.set(year, [...(byYear.get(year) ?? []), game]);
+}
+
+const years = [...byYear.entries()]
+  .sort(([a], [b]) => Number(b) - Number(a))
+  .map(([year, entries]) => ({
+    year,
+    entries: entries.sort(
+      (a, b) =>
+        b.data.rating - a.data.rating ||
+        a.data.title.localeCompare(b.data.title, "en"),
+    ),
+  }));
+
+const countLabel = (count: number) => `${count} ${count === 1 ? "game" : "games"}`;
+---
+
+<MainLayout
+  title="Games I've Completed | Intentional Tech"
+  description="Every game I've rolled credits on, year by year, with a star rating out of 5."
+>
+  <section class="games-container">
+    <header class="games-header">
+      <h1 class="page-title">Games</h1>
+      <p class="count">{countLabel(games.length)}</p>
+    </header>
+    <p class="intro">
+      Every game I've rolled credits on, sorted by the year I finished it and
+      rated out of 5.
+    </p>
+
+    {years.length === 0 && <p class="empty">No games logged yet. Check back soon.</p>}
+
+    {
+      years.map(({ year, entries }, yearIndex) => (
+        <section class="year" aria-labelledby={`year-${year}`}>
+          <header class="year-header">
+            <h2 id={`year-${year}`}>{year}</h2>
+            <p class="count">{countLabel(entries.length)}</p>
+          </header>
+          <ul class="games-grid" role="list">
+            {entries.map(({ data }, index) => (
+              <li class="game-card">
+                <Image
+                  class="cover"
+                  src={data.cover}
+                  alt={`${data.title} cover art`}
+                  width={360}
+                  height={480}
+                  fit="cover"
+                  loading={yearIndex === 0 && index < 4 ? "eager" : "lazy"}
+                />
+                <div class="game-info">
+                  <h3>{data.title}</h3>
+                  <p class="released">
+                    <span class="visually-hidden">Released </span>
+                    {data.released}
+                  </p>
+                  <StarRating rating={data.rating} />
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))
+    }
+  </section>
+</MainLayout>
+
+<style>
+  .games-container {
+    max-width: var(--content-width);
+    margin: 0 auto;
+    padding: calc(var(--nav-height) + 3rem) var(--content-padding) 4rem;
+  }
+
+  .games-header,
+  .year-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+
+  .games-header {
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 3px solid var(--color-heading);
+  }
+
+  .page-title {
+    font-family: var(--font-heading);
+    font-size: 2.5rem;
+    font-weight: 800;
+    color: var(--color-heading);
+    letter-spacing: -0.02em;
+  }
+
+  .count,
+  .released {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    letter-spacing: 0.06em;
+    color: var(--color-text-muted);
+  }
+
+  .count {
+    text-transform: uppercase;
+  }
+
+  .empty {
+    margin-top: 2rem;
+    color: var(--color-text-muted);
+  }
+
+  .year {
+    margin-top: 3rem;
+  }
+
+  .year-header {
+    margin-bottom: 1.25rem;
+  }
+
+  .year-header h2 {
+    font-family: var(--font-heading);
+    font-size: 1.75rem;
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--color-heading);
+  }
+
+  .games-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.25rem;
+    list-style: none;
+  }
+
+  .game-card {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 0.75rem;
+  }
+
+  .cover {
+    width: 100%;
+    aspect-ratio: 3 / 4;
+    object-fit: cover;
+  }
+
+  .game-info {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 0.875rem;
+  }
+
+  .game-info h3 {
+    font-family: var(--font-heading);
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.3;
+    overflow-wrap: break-word;
+  }
+
+  /* Keep ratings lined up when titles wrap to different heights */
+  .released {
+    margin-bottom: auto;
+    padding-bottom: 0.375rem;
+  }
+
+  @media (max-width: 768px) {
+    .games-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 540px) {
+    .games-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+    }
+  }
+</style>
