@@ -29,3 +29,4 @@ These files power the `/games` page. To add a game:
 - A missing cover or invalid value fails the build rather than publishing a broken card.
 - If a cover comes from somewhere other than Steam, Nintendo or LaunchBox, add the source to the
   credit line at the bottom of `src/pages/games.astro`.
+- Each year can have a short intro, set in `src/data/game-years.ts`.

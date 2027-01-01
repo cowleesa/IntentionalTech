@@ -4,6 +4,7 @@ import { Image } from "astro:assets";
 import MainLayout from "../layouts/MainLayout.astro";
 import StarRating from "../components/StarRating.astro";
 import { deviceReviews } from "../data/device-reviews";
+import { gameYearIntros } from "../data/game-years";
 
 const games = await getCollection("games");
 
@@ -61,6 +62,7 @@ const countLabel = (count: number) => `${count} ${count === 1 ? "game" : "games"
             <h2 id={`year-${year}`}>{year}</h2>
             <p class="count">{countLabel(entries.length)}</p>
           </header>
+          {gameYearIntros[year] && <p class="year-intro">{gameYearIntros[year]}</p>}
           <ul class="games-grid" role="list">
             {entries.map(({ data }, index) => (
               <li class="game-card">
@@ -165,6 +167,10 @@ const countLabel = (count: number) => `${count} ${count === 1 ? "game" : "games"
   }
 
   .year-header {
+    margin-bottom: 0.5rem;
+  }
+
+  .year-intro {
     margin-bottom: 1.25rem;
   }
 
@@ -174,6 +180,10 @@ const countLabel = (count: number) => `${count} ${count === 1 ? "game" : "games"
     font-weight: 700;
     line-height: 1.25;
     color: var(--color-heading);
+  }
+
+  .year-header + .games-grid {
+    margin-top: 1.25rem;
   }
 
   .games-grid {
