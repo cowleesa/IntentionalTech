@@ -1,6 +1,7 @@
 // Main review for each device named in src/content/games, as a blog post slug.
 // Devices not listed here appear on the games page as plain text.
 export const deviceReviews: Record<string, string> = {
+  "AYN Thor": "ayn-thor-review",
   "Legion Go S": "lenovo-legion-go-s-z1e-casual-gamers-review",
   "Odin 3 Portal": "odin-3-portal-max-a-casual-gamers-review",
   // No PS5 review, so this points to the PlayStation Portal one
