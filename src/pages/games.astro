@@ -39,12 +39,12 @@ const countLabel = (count: number) => `${count} ${count === 1 ? "game" : "games"
 ---
 
 <MainLayout
-  title="Games I've Completed | Intentional Tech"
+  title="Completed Game Tracker | Intentional Tech"
   description="Every game I've rolled credits on, year by year, with a star rating out of 5."
 >
   <section class="games-container">
     <header class="games-header">
-      <h1 class="page-title">Games</h1>
+      <h1 class="page-title">Completed Game Tracker</h1>
       <p class="count">{countLabel(games.length)}</p>
     </header>
     <p class="intro">
@@ -128,6 +128,7 @@ const countLabel = (count: number) => `${count} ${count === 1 ? "game" : "games"
     font-family: var(--font-heading);
     font-size: 2.5rem;
     font-weight: 800;
+    line-height: 1.15;
     color: var(--color-heading);
     letter-spacing: -0.02em;
   }
@@ -141,6 +142,8 @@ const countLabel = (count: number) => `${count} ${count === 1 ? "game" : "games"
   }
 
   .count {
+    flex-shrink: 0;
+    margin-left: 1rem;
     text-transform: uppercase;
   }
 
@@ -234,6 +237,10 @@ const countLabel = (count: number) => `${count} ${count === 1 ? "game" : "games"
   }
 
   @media (max-width: 540px) {
+    .page-title {
+      font-size: 2rem;
+    }
+
     .games-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
       column-gap: 1rem;
