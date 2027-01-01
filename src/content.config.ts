@@ -26,6 +26,7 @@ const games = defineCollection({
     cover: image(),
     devices: z.array(z.string()).default([]),
     gameOfTheYear: z.boolean().default(false),
+    replayed: z.boolean().default(false),
   }),
 });
 

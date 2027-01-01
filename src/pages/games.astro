@@ -82,7 +82,12 @@ const countLabel = (count: number) => `${count} ${count === 1 ? "game" : "games"
                   fit="cover"
                   loading={yearIndex === 0 && index < 4 ? "eager" : "lazy"}
                 />
-                {data.gameOfTheYear && <p class="goty">Game of the Year</p>}
+                {(data.gameOfTheYear || data.replayed) && (
+                  <div class="badges">
+                    {data.gameOfTheYear && <p class="badge badge-gold">Game of the Year</p>}
+                    {data.replayed && <p class="badge badge-silver">Replayed</p>}
+                  </div>
+                )}
                 <div class="game-info">
                   <h3>{data.title}</h3>
                   <p class="released">
@@ -215,23 +220,38 @@ const countLabel = (count: number) => `${count} ${count === 1 ? "game" : "games"
   }
 
   .cover,
-  .goty {
+  .badges {
     grid-area: 1 / 1;
   }
 
   /* Sits over the bottom of the cover, clear of most title logos */
-  .goty {
+  .badges {
     z-index: 1;
     align-self: end;
     justify-self: start;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
     margin: 0.5rem;
+  }
+
+  /* Metallic colours are the same in light and dark mode, as they sit on the cover */
+  .badge {
     padding: 0.25rem 0.625rem;
     border-radius: 9999px;
-    background: var(--color-accent);
-    color: var(--color-surface);
+    color: #1f1a0a;
     font-size: 0.75rem;
     font-weight: 600;
     line-height: 1.4;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+  }
+
+  .badge-gold {
+    background: linear-gradient(135deg, #ffe58a, #e0a91b);
+  }
+
+  .badge-silver {
+    background: linear-gradient(135deg, #f7f8fa, #b4bac4);
   }
 
   .cover {
