@@ -3,3 +3,4 @@ released: 2026
 rating: 5
 cover: ./pokemon-pokopia.jpg
 devices: ["Switch 2"]
+gameOfTheYear: true
