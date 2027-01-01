@@ -20,7 +20,8 @@ These files power the `/games` page. To add a game:
    ```
 
 - `rating` is 0.5 to 5, in half-star steps.
-- `devices` is optional: whatever you played it on.
+- `devices` is optional: whatever you played it on. Names listed in `src/data/device-reviews.ts`
+  link to that device's review; add new devices there once they have one.
 - `released` is the year that version first came out anywhere, so a remaster uses the remaster's year.
 - Covers can be JPG, PNG or WebP. Portrait box art works best (2:3, at least 400px wide);
   other shapes are cropped to fit. Resizing and compression happen at build time.
