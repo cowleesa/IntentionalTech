@@ -1,0 +1,6 @@
+title: "Astro Bot"
+released: 2024
+rating: 5
+cover: ./astro-bot.jpg
+devices: ["PS5"]
+gameOfTheYear: true
