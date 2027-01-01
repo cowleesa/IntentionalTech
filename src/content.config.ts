@@ -24,6 +24,7 @@ const games = defineCollection({
     released: z.number().int().min(1950).max(2100),
     rating: z.number().min(0.5).max(5).multipleOf(0.5),
     cover: image(),
+    devices: z.array(z.string()).default([]),
   }),
 });
 
