@@ -7,6 +7,7 @@ export const deviceReviews: Record<string, string> = {
   "PS5": "ps-portal-review",
   "PS Vita": "the-ps-vita-was-ahead-of-its-time",
   "Retroid Pocket 6": "retroid-pocket-6-review",
+  "Retroid Pocket Nova": "retroid-pocket-nova-a-casual-gamers-review",
   "Steam Deck": "steam-deck",
   "Steam Machine": "steam-machine-a-casual-gamers-review",
   "Switch 2": "nintendo-switch-2-review",
