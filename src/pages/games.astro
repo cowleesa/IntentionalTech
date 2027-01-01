@@ -21,6 +21,7 @@ const years = [...byYear.entries()]
     year,
     entries: entries.sort(
       (a, b) =>
+        Number(b.data.gameOfTheYear) - Number(a.data.gameOfTheYear) ||
         b.data.rating - a.data.rating ||
         a.data.title.localeCompare(b.data.title, "en"),
     ),
@@ -33,6 +34,12 @@ const postIds = new Set((await getCollection("blog")).map((post) => post.id));
 for (const [device, slug] of Object.entries(deviceReviews)) {
   if (!postIds.has(slug)) {
     throw new Error(`device-reviews.ts: no blog post "${slug}" for "${device}"`);
+  }
+}
+
+for (const { year, entries } of years) {
+  if (entries.filter((game) => game.data.gameOfTheYear).length > 1) {
+    throw new Error(`games/${year}: only one game can be gameOfTheYear`);
   }
 }
 
@@ -75,6 +82,7 @@ const countLabel = (count: number) => `${count} ${count === 1 ? "game" : "games"
                   fit="cover"
                   loading={yearIndex === 0 && index < 4 ? "eager" : "lazy"}
                 />
+                {data.gameOfTheYear && <p class="goty">Game of the Year</p>}
                 <div class="game-info">
                   <h3>{data.title}</h3>
                   <p class="released">
@@ -206,6 +214,26 @@ const countLabel = (count: number) => `${count} ${count === 1 ? "game" : "games"
     border-radius: 0.75rem;
   }
 
+  .cover,
+  .goty {
+    grid-area: 1 / 1;
+  }
+
+  /* Sits over the bottom of the cover, clear of most title logos */
+  .goty {
+    z-index: 1;
+    align-self: end;
+    justify-self: start;
+    margin: 0.5rem;
+    padding: 0.25rem 0.625rem;
+    border-radius: 9999px;
+    background: var(--color-accent);
+    color: var(--color-surface);
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
   .cover {
     width: 100%;
     aspect-ratio: 2 / 3;
@@ -215,7 +243,7 @@ const countLabel = (count: number) => `${count} ${count === 1 ? "game" : "games"
   .game-info {
     display: grid;
     grid-template-rows: subgrid;
-    grid-row: span 4;
+    grid-row: 2 / span 4;
     padding: 0.875rem;
   }
 

@@ -25,6 +25,7 @@ const games = defineCollection({
     rating: z.number().min(0.5).max(5).multipleOf(0.5),
     cover: image(),
     devices: z.array(z.string()).default([]),
+    gameOfTheYear: z.boolean().default(false),
   }),
 });
 
