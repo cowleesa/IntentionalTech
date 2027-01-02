@@ -49,6 +49,7 @@ const countLabel = (count: number) => `${count} ${count === 1 ? "game" : "games"
 <MainLayout
   title="Game Completion Tracker | Intentional Tech"
   description="Every game I've rolled credits on, year by year, with a star rating out of 5."
+  ogImage={new URL("/games-og.jpg", Astro.site).href}
 >
   <section class="games-container">
     {years.length > 0 && (
