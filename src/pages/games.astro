@@ -47,12 +47,32 @@ const countLabel = (count: number) => `${count} ${count === 1 ? "game" : "games"
 ---
 
 <MainLayout
-  title="Completed Game Tracker | Intentional Tech"
+  title="Game Completion Tracker | Intentional Tech"
   description="Every game I've rolled credits on, year by year, with a star rating out of 5."
+  ogImage={new URL("/games-og.jpg", Astro.site).href}
 >
   <section class="games-container">
+    {years.length > 0 && (
+      <>
+        <img
+          class="banner"
+          src={`${base}games-banner.webp`}
+          alt=""
+          width="1504"
+          height="440"
+          fetchpriority="high"
+        />
+        <nav class="year-nav" aria-label="Jump to year">
+          <ul role="list">
+            {years.map(({ year }) => (
+              <li><a href={`#year-${year}`}>{year}</a></li>
+            ))}
+          </ul>
+        </nav>
+      </>
+    )}
     <header class="games-header">
-      <h1 class="page-title">Completed Game Tracker</h1>
+      <h1 class="page-title">Game Completion Tracker</h1>
       <p class="count">{countLabel(games.length)}</p>
     </header>
     <p class="intro">
@@ -131,7 +151,36 @@ const countLabel = (count: number) => `${count} ${count === 1 ? "game" : "games"
   .games-container {
     max-width: var(--content-width);
     margin: 0 auto;
-    padding: calc(var(--nav-height) + 3rem) var(--content-padding) 4rem;
+    padding: calc(var(--nav-height) + 1.5rem) var(--content-padding) 4rem;
+  }
+
+  .banner {
+    width: 100%;
+    height: clamp(9rem, 28vw, 13.75rem);
+    object-fit: cover;
+    border-radius: 0.75rem;
+  }
+
+  .year-nav {
+    margin: 1rem 0 1.5rem;
+  }
+
+  .year-nav ul {
+    display: flex;
+    flex-wrap: wrap;
+    list-style: none;
+  }
+
+  .year-nav li + li::before {
+    content: "/";
+    margin: 0 0.625rem;
+    color: var(--color-text-muted);
+  }
+
+  .year-nav a {
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    letter-spacing: 0.06em;
   }
 
   .games-header,
@@ -188,6 +237,8 @@ const countLabel = (count: number) => `${count} ${count === 1 ? "game" : "games"
   }
 
   .year-header h2 {
+    /* Keeps the heading clear of the fixed nav when jumped to */
+    scroll-margin-top: calc(var(--nav-height) + 1.5rem);
     font-family: var(--font-heading);
     font-size: 1.75rem;
     font-weight: 700;
@@ -312,6 +363,15 @@ const countLabel = (count: number) => `${count} ${count === 1 ? "game" : "games"
   @media (max-width: 540px) {
     .page-title {
       font-size: 2rem;
+    }
+
+    .games-header {
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .games-header .count {
+      margin-left: 0;
     }
 
     .games-grid {
