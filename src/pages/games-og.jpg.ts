@@ -1,4 +1,4 @@
-// Social sharing preview for /games. JPEG, as some platforms do not support WebP
+// Social sharing preview for /game-completion-tracker. JPEG, as some platforms do not support WebP
 import type { APIRoute } from "astro";
 import { createGamesMontage } from "../utils/games-montage";
 

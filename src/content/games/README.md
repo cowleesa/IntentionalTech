@@ -1,6 +1,6 @@
 # Completed games
 
-These files power the `/games` page. To add a game:
+These files power the `/game-completion-tracker` page. To add a game:
 
 1. Put two files in the folder for the year you completed it (create the folder if needed):
 
@@ -28,7 +28,7 @@ These files power the `/games` page. To add a game:
 - Years are shown newest first. Within a year, games are sorted by rating, then title.
 - A missing cover or invalid value fails the build rather than publishing a broken card.
 - If a cover comes from somewhere other than Steam, Nintendo or LaunchBox, add the source to the
-  credit line at the bottom of `src/pages/games.astro`.
+  credit line at the bottom of `src/pages/game-completion-tracker.astro`.
 - Each year can have a short intro, set in `src/data/game-years.ts`.
 - Add `gameOfTheYear: true` to one game per year to show it first with a badge.
 - Add `replayed: true` to a game you'd already finished before to give it a "Replayed" badge.

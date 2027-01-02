@@ -15,7 +15,8 @@ export default defineConfig({
 
   redirects: {
     '/newsletter': 'https://buttondown.com/IntentionalTech',
-    '/support': '/partners'
+    '/support': '/partners',
+    '/games': '/game-completion-tracker/'
   },
 
   integrations: [mdx(), sitemap({ filter: (page) => !page.endsWith('/tags/sponsored/') })]
