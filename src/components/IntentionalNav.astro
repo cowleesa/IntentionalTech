@@ -13,6 +13,12 @@ const topTags = (await getSortedTags())
   .slice(0, 4);
 const isPostsActive =
   currentPath.startsWith("blog") || currentPath.startsWith("tags");
+
+// Pages listed under "Extras". Add new ones here.
+const extras = [
+  { path: "game-completion-tracker", label: "Game Completion Tracker" },
+];
+const isExtrasActive = extras.some(({ path }) => path === currentPath);
 ---
 
 <nav class="navbar">
@@ -92,6 +98,54 @@ const isPostsActive =
               class="dropdown-all-link">All Posts</a
             >
           </li>
+        </ul>
+      </li>
+      <li class="nav-item-dropdown">
+        <button
+          type="button"
+          class={`nav-dropdown-trigger ${isExtrasActive ? "active" : ""}`}
+          aria-haspopup="menu"
+          aria-expanded="false"
+          aria-controls="extras-menu"
+          id="extras-menu-trigger"
+        >
+          Extras
+          <svg
+            class="chevron"
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <polyline points="6 9 12 15 18 9" />
+          </svg>
+        </button>
+
+        <ul
+          class="nav-dropdown-menu"
+          id="extras-menu"
+          role="menu"
+          aria-labelledby="extras-menu-trigger"
+          hidden
+        >
+          {
+            extras.map(({ path, label }) => (
+              <li role="none">
+                <a
+                  role="menuitem"
+                  href={`${import.meta.env.BASE_URL}${path}`}
+                  class="dropdown-tag-link"
+                >
+                  <span class="dropdown-tag-name">{label}</span>
+                </a>
+              </li>
+            ))
+          }
         </ul>
       </li>
       <li>
@@ -214,7 +268,7 @@ const isPostsActive =
     display: none;
   }
 
-  /* Posts dropdown */
+  /* Dropdowns (Posts, Extras) */
   .nav-item-dropdown {
     position: relative;
   }
@@ -268,6 +322,7 @@ const isPostsActive =
     left: 50%;
     transform: translateX(-50%);
     min-width: 200px;
+    width: max-content;
     background: var(--color-surface);
     border: 1px solid var(--color-border);
     border-radius: 10px;
@@ -400,49 +455,44 @@ const isPostsActive =
       padding-left: 1rem;
       margin-top: 0.5rem;
       min-width: 0;
+      width: auto;
     }
   }
 </style>
 
 <script>
-  const trigger = document.getElementById("posts-menu-trigger");
-  const menu = document.getElementById("posts-menu");
-  const wrapper = trigger?.closest(".nav-item-dropdown");
+  document.querySelectorAll(".nav-item-dropdown").forEach((wrapper) => {
+    const trigger = wrapper.querySelector<HTMLElement>(".nav-dropdown-trigger");
+    const menu = wrapper.querySelector(".nav-dropdown-menu");
+    if (!trigger || !menu) return;
 
-  function closeMenu() {
-    trigger?.setAttribute("aria-expanded", "false");
-    menu?.setAttribute("hidden", "");
-  }
+    const isOpen = () => trigger.getAttribute("aria-expanded") === "true";
 
-  function openMenu() {
-    trigger?.setAttribute("aria-expanded", "true");
-    menu?.removeAttribute("hidden");
-  }
-
-  trigger?.addEventListener("click", () => {
-    if (trigger.getAttribute("aria-expanded") === "true") {
-      closeMenu();
-    } else {
-      openMenu();
+    function setOpen(open: boolean) {
+      trigger!.setAttribute("aria-expanded", String(open));
+      menu!.toggleAttribute("hidden", !open);
     }
-  });
 
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && trigger?.getAttribute("aria-expanded") === "true") {
-      closeMenu();
-      trigger.focus();
-    }
-  });
+    trigger.addEventListener("click", () => setOpen(!isOpen()));
 
-  document.addEventListener("click", (e) => {
-    if (wrapper && !wrapper.contains(e.target)) {
-      closeMenu();
-    }
-  });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && isOpen()) {
+        setOpen(false);
+        trigger.focus();
+      }
+    });
 
-  wrapper?.addEventListener("focusout", (e) => {
-    if (!wrapper.contains(e.relatedTarget)) {
-      closeMenu();
-    }
+    document.addEventListener("click", (e) => {
+      if (!wrapper.contains(e.target as Node)) setOpen(false);
+    });
+
+    wrapper.addEventListener("focusout", (e) => {
+      // In the mobile menu, closing here would move the links mid-tap, so the
+      // tap would miss. The click handler above closes it instead.
+      if (getComputedStyle(menu).position === "static") return;
+      if (!wrapper.contains((e as FocusEvent).relatedTarget as Node | null)) {
+        setOpen(false);
+      }
+    });
   });
 </script>
