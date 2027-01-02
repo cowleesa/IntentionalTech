@@ -1,4 +1,4 @@
-// Banner at the top of /games
+// Banner at the top of /game-completion-tracker
 import type { APIRoute } from "astro";
 import { createGamesMontage } from "../utils/games-montage";
 
