@@ -446,13 +446,18 @@ const isExtrasActive = extras.some(({ path }) => path === currentPath);
       display: flex;
     }
 
+    /* Stay centred when the open menu is wider than the button */
+    .nav-dropdown-trigger {
+      margin-inline: auto;
+    }
+
     .nav-dropdown-menu {
       position: static;
       transform: none;
       box-shadow: none;
       border: none;
       background: transparent;
-      padding-left: 1rem;
+      padding: 0.5rem 0 0;
       margin-top: 0.5rem;
       min-width: 0;
       width: auto;
